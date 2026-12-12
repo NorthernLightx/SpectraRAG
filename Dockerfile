@@ -18,8 +18,10 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 FROM python:3.12-slim-bookworm AS runtime
 
-# OS libraries that psycopg and pymupdf need.
+# Debian security fixes the python base tag may not carry yet, then the OS
+# libraries that psycopg and pymupdf need.
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends \
        libpq5 \
        libgomp1 \
