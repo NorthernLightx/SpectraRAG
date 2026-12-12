@@ -141,6 +141,28 @@ have pulled.
 
 The live demo is a separate web app built on this API.
 
+### Your own client
+
+1. Send the question to `/query`. Each result has a `chunk_id`, its
+   `page_numbers`, and its place on the page: `metadata.bbox` for a passage on
+   one page, or `metadata.page_bboxes`, a box per page keyed by page number, for
+   one that runs across pages. Boxes are in PDF points from the top-left
+   corner. Page images render at 150 DPI, so multiply by 150/72 for pixels.
+2. To answer with your own model, send the question and those results to
+   `/context`. It returns chat messages in the usual chat-completions shape,
+   except that each page image is a reference,
+   `{"type": "page_image", "paper_id": ..., "page": ...}`. Fetch
+   `/pages/<paper_id>/<paper_id>_p<page>.png` and put the image in its place in
+   the format your model takes. `/answer` does this step on the server.
+3. The model cites chunk ids in square brackets. Keep only the ids listed in
+   `context_ids`: models make up ids that look real.
+4. For a chat, rewrite a follow-up such as "and in Table 2?" into a question
+   that stands alone before searching, and pass the earlier turns to `/context`
+   as `prior_turns` (`{"role": ..., "text": ...}`). `/query` and `/answer`
+   take one question with no history.
+
+A browser client on another origin needs that origin in `RAG_CORS_ORIGINS`.
+
 ### Add your own data
 
 | you have | run | you get |
@@ -225,6 +247,7 @@ Set these in `.env` or the environment.
 | `RAG_OLLAMA_BASE_URL` | Ollama server | `http://localhost:11434` |
 | `RAG_DEFAULT_CHAT_MODEL` | model `/answer` calls | `anthropic/claude-sonnet-4.6` |
 | `RAG_PUBLIC_API_KEY` | key every request must send, except `/health` and the docs | unset (no auth) |
+| `RAG_CORS_ORIGINS` | comma-separated origins a browser client may call from | unset (same origin only) |
 | `RAG_QDRANT_URL` | Qdrant server URL, or `path:<dir>` for a local store | `http://localhost:6333`; `spectrarag serve` uses `path:./qdrant_local` |
 | `RAG_CORPUS_COLLECTION` | text collection to serve | `rag_corpus` |
 | `RAG_ENABLE_MULTIMODAL` | turn on page-image search | `false` |
