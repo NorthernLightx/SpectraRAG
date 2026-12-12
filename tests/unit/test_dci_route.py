@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from typing import Any
 
 import httpx
+import httpx2
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -54,8 +55,9 @@ def _client() -> TestClient:
     return TestClient(app)
 
 
-def _ask(client: TestClient) -> httpx.Response:
-    response: httpx.Response = client.post(
+# Starlette's TestClient sends through httpx2 when it is installed, as with the dev extra.
+def _ask(client: TestClient) -> httpx2.Response:
+    response: httpx2.Response = client.post(
         "/query/dci", json={"text": "What is X?"}, headers={"X-OpenRouter-Key": "sk-test"}
     )
     return response

@@ -80,6 +80,19 @@ def _fetch(ns: argparse.Namespace) -> int:
     return _run_module("scripts.fetch_papers", args)
 
 
+def _mcp(ns: argparse.Namespace) -> int:
+    try:
+        from src.mcp_server import build_server
+    except ModuleNotFoundError as exc:
+        if (exc.name or "").split(".")[0] != "mcp":
+            raise
+        print("spectrarag mcp needs the mcp extra: uv sync --extra mcp", file=sys.stderr)
+        return 1
+    # stdio: stdout carries the protocol, so nothing else may print to it.
+    build_server(ns.api).run("stdio")
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="spectrarag",
@@ -113,6 +126,12 @@ def _build_parser() -> argparse.ArgumentParser:
         "--out-dir", default="data/papers", help="Where to save the downloaded PDFs."
     )
     fetch.set_defaults(func=_fetch)
+
+    mcp = sub.add_parser(
+        "mcp", help="Run a stdio MCP server that searches a running SpectraRAG API."
+    )
+    mcp.add_argument("--api", default="http://127.0.0.1:8000", help="Base URL of the API.")
+    mcp.set_defaults(func=_mcp)
 
     return parser
 

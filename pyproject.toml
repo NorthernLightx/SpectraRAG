@@ -67,11 +67,17 @@ dev = [
   "ruff>=0.8",
   "mypy>=1.13",
   "types-pyyaml",
+  # src/mcp_server.py is type-checked and tested with the rest.
+  "spectrarag[mcp]",
 ]
 
 # Build-time transcription of recorded talks; the serve image does not install it.
 media = [
   "faster-whisper>=1.2",
+]
+# `spectrarag mcp`, a stdio MCP server over the API; the serve image does not install it.
+mcp = [
+  "mcp>=2.3",
 ]
 
 # PyTorch wheels: cu126 on Windows for local 8 GB GPU dev (cross-encoder rerank).

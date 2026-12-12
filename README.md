@@ -163,6 +163,19 @@ The live demo is a separate web app built on this API.
 
 A browser client on another origin needs that origin in `RAG_CORS_ORIGINS`.
 
+An MCP host, such as Claude Code, can search a running API through
+`spectrarag mcp`, a stdio MCP server. Register it in the host's MCP settings:
+
+```json
+{"mcpServers": {"spectrarag": {"command": "uv", "args": ["run", "--extra", "mcp",
+  "--directory", "/path/to/SpectraRAG", "spectrarag", "mcp", "--api", "http://127.0.0.1:8000"]}}}
+```
+
+`search_documents` returns the `/context` passages and page images for one
+question, and `list_documents` lists the indexed documents. The page images
+come to a few MB per search; pass `page_images: false` if the host rejects
+large tool results.
+
 ### Add your own data
 
 | you have | run | you get |
