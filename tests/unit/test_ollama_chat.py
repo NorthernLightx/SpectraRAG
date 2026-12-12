@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import httpx
 import pytest
 import respx
@@ -112,6 +114,29 @@ async def test_chat_omits_num_ctx_by_default() -> None:
 
     body = route.calls.last.request.content
     assert b"num_ctx" not in body
+
+
+@pytest.mark.parametrize("think", [None, False])
+@respx.mock
+async def test_chat_sends_think_only_when_set(think: bool | None) -> None:
+    route = respx.post("http://localhost:11434/api/chat").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "model": "qwen2.5:7b",
+                "message": {"role": "assistant", "content": "ok"},
+                "done": True,
+            },
+        )
+    )
+    client = OllamaChatClient(think=think)
+    await client.chat(messages=[Message(role="user", content="Hi")], model="qwen2.5:7b")
+
+    body = json.loads(route.calls.last.request.content)
+    if think is None:
+        assert "think" not in body
+    else:
+        assert body["think"] is think
 
 
 @respx.mock

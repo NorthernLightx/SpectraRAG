@@ -536,6 +536,23 @@ def test_auto_refusal_threshold_is_off_for_an_uncalibrated_reranker() -> None:
     assert _GeneratorState.instance._refusal_score_threshold is None
 
 
+def test_wire_generator_answers_through_ollama_without_a_key() -> None:
+    """A local model behind /answer needs no OpenRouter key, and Ollama's native
+    API with a window that holds the reader context and its page images."""
+    from src.llm.ollama_chat import OllamaChatClient
+
+    settings = Settings(
+        openrouter_api_key=None, answer_provider="ollama", ollama_base_url="http://ollama:11434"
+    )
+    assert _wire_generator_from_settings(settings) is True
+    assert _GeneratorState.instance is not None
+    llm = _GeneratorState.instance._llm
+    assert isinstance(llm, OllamaChatClient)
+    assert llm._base_url == "http://ollama:11434"
+    assert llm._num_ctx == 32768
+    assert llm._think is False
+
+
 class _RecordingRetriever:
     def __init__(self, error: Exception | None = None) -> None:
         self.queries: list[Query] = []

@@ -59,11 +59,14 @@ class OllamaChatClient:
         timeout: float = _DEFAULT_TIMEOUT_SECONDS,
         client: httpx.AsyncClient | None = None,
         num_ctx: int | None = None,
+        think: bool | None = None,
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._timeout = timeout
         self._client = client
         self._num_ctx = num_ctx
+        # Sent as Ollama's top-level `think` when set; None leaves the model's default.
+        self._think = think
 
     async def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
         url = f"{self._base_url}{path}"
@@ -122,6 +125,8 @@ class OllamaChatClient:
             "stream": False,
             "options": options,
         }
+        if self._think is not None:
+            payload["think"] = self._think
 
         data = await self._post("/api/chat", payload)
 

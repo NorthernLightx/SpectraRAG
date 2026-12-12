@@ -120,7 +120,9 @@ curl -s localhost:8000/query -H "Content-Type: application/json" \
 ```
 
 For answers with citations, set `RAG_OPENROUTER_API_KEY` in `.env` and send the
-same body to `/answer`.
+same body to `/answer`. To answer with a local Ollama model instead, set
+`RAG_ANSWER_PROVIDER=ollama` and `RAG_DEFAULT_CHAT_MODEL` to a vision model you
+have pulled.
 
 ## Usage
 
@@ -129,7 +131,7 @@ same body to `/answer`.
 | route | what it does |
 |---|---|
 | `POST /query` | search only; `filters.paper_id` limits it to one document |
-| `POST /answer` | search, then an answer with citations, through OpenRouter |
+| `POST /answer` | search, then an answer with citations, through OpenRouter or Ollama |
 | `POST /context` | the prompt for one question, for a client that calls its own model |
 | `POST /ingest` | add a PDF while it runs (needs `RAG_ENABLE_UPLOAD=true`) |
 | `GET /papers`, `GET /figures` | the indexed documents, and their figures and tables |
@@ -218,7 +220,9 @@ Set these in `.env` or the environment.
 
 | variable | what it does | default |
 |---|---|---|
-| `RAG_OPENROUTER_API_KEY` | key for `/answer` | unset |
+| `RAG_ANSWER_PROVIDER` | who answers `/answer`: `openrouter`, or `ollama` (no key) | `openrouter` |
+| `RAG_OPENROUTER_API_KEY` | key for `/answer` through OpenRouter | unset |
+| `RAG_OLLAMA_BASE_URL` | Ollama server | `http://localhost:11434` |
 | `RAG_DEFAULT_CHAT_MODEL` | model `/answer` calls | `anthropic/claude-sonnet-4.6` |
 | `RAG_PUBLIC_API_KEY` | key every request must send, except `/health` and the docs | unset (no auth) |
 | `RAG_QDRANT_URL` | Qdrant server URL, or `path:<dir>` for a local store | `http://localhost:6333`; `spectrarag serve` uses `path:./qdrant_local` |

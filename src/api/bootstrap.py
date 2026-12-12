@@ -56,14 +56,30 @@ if TYPE_CHECKING:
 # arbitrary characters except `/`, so we anchor on the trailing `_p<N>.png`.
 _PAGE_FILE_RE = re.compile(r"^(?P<paper>.+)_p(?P<page>\d+)\.png$")
 
+# The window the web client also asks Ollama for; the reader context plus its
+# page images outgrows Ollama's default window.
+_OLLAMA_ANSWER_NUM_CTX = 32768
+
 
 def _wire_generator_from_settings(settings: Settings) -> bool:
-    """Build OpenRouterClient + Generator and register, when the API key is configured.
+    """Build the answer model's client + Generator and register them.
 
-    Returns True if a Generator was wired, False if the key is unset (no-op).
+    Returns True if a Generator was wired, False when the provider is
+    OpenRouter and its key is unset (no-op).
     """
-    if settings.openrouter_api_key is None:
+    client: OpenRouterClient | OllamaChatClient
+    if settings.answer_provider == "ollama":
+        # Native /api/chat: Ollama's /v1 cannot set num_ctx and falls back to the
+        # runtime default, too small for the reader context and its page images.
+        # think=False: with no output cap, a thinking model can reason until the
+        # window is full and return an empty answer.
+        client = OllamaChatClient(
+            base_url=settings.ollama_base_url, num_ctx=_OLLAMA_ANSWER_NUM_CTX, think=False
+        )
+    elif settings.openrouter_api_key is None:
         return False
+    else:
+        client = OpenRouterClient(api_key=settings.openrouter_api_key.get_secret_value())
     threshold = settings.refusal_score_threshold
     if threshold == "auto":
         threshold = calibrated_refusal_threshold(settings.reranker_model)
@@ -73,7 +89,6 @@ def _wire_generator_from_settings(settings: Settings) -> bool:
                 reason="no calibrated threshold for this reranker",
                 reranker_model=settings.reranker_model,
             )
-    client = OpenRouterClient(api_key=settings.openrouter_api_key.get_secret_value())
     set_generator(
         Generator(
             llm=client,

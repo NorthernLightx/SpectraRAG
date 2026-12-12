@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     profile: str | None = None
 
     default_chat_model: str = "anthropic/claude-sonnet-4.6"
+    # Who answers /answer: OpenRouter on `openrouter_api_key`, or the Ollama at
+    # `ollama_base_url`, which needs no key. `default_chat_model` names the
+    # model in either.
+    answer_provider: Literal["openrouter", "ollama"] = "openrouter"
     default_embed_model: str = "bge-m3"
     # ADR 0008: ColPali-family checkpoint for the visual leg of routing.
     # Default fits an 8 GB GPU; the 3 B+ tier (ColQwen2.5-v0.2,
