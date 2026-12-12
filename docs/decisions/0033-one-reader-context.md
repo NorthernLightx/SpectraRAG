@@ -66,3 +66,14 @@ Image data URLs carry the file's real type; JPEG pages used to go out labelled
   `scripts/experiments/study_context.py` built a `Generator` on it and now
   stops at the template check; like the other experiment scripts, it
   reproduces at the commit it was written for.
+
+## Amendment (2026-12-12): the prompt names no interface
+
+`chat.yaml` told the reader to send questions about the whole corpus to "the
+Papers and Figures tabs". The demo has had neither tab since 2026-09-29, and
+`/answer` and `/context` also serve clients with no tabs at all. The line now
+suggests browsing the full document list; nothing else in the prompt changed.
+The prompt version moves from `v1-3fc84c925765` to `v1-878d48e55e1d`, and every
+generated `Answer` records it in `prompt_version`. The changed line covers only questions
+about the corpus as a whole, so generation runs on the old version were not
+re-run.
